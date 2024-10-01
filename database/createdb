@@ -1,0 +1,11 @@
+#!/bin/sh
+# ============================================================================
+# Database Builder
+# @author: Araf Karsh Hamid
+# ============================================================================
+user='postgres'
+port=5433
+
+echo "Connecting to the postgreSQL Server... "
+psql -h localhost -p $port -U $user < createdb.sql
+

@@ -265,7 +265,7 @@ ALTER TABLE ms_schema.products_m OWNER TO msadm;
 --
 
 CREATE TABLE ms_schema.reservation_flight_tx (
-    uuid character(36) NOT NULL,
+    uuid uuid NOT NULL,
     createdby character varying(255) NOT NULL,
     createdtime timestamp without time zone NOT NULL,
     isactive boolean,
@@ -282,7 +282,7 @@ CREATE TABLE ms_schema.reservation_flight_tx (
     reservationstatus character varying(255),
     statusreasons character varying(255),
     tocity character varying(255),
-    reservation_id character(36),
+    reservation_id uuid,
     gender character varying(255),
     passengername character varying(255)
 );
@@ -295,7 +295,7 @@ ALTER TABLE ms_schema.reservation_flight_tx OWNER TO msadm;
 --
 
 CREATE TABLE ms_schema.reservation_hotel_tx (
-    uuid character(36) NOT NULL,
+    uuid uuid NOT NULL,
     createdby character varying(255) NOT NULL,
     createdtime timestamp without time zone NOT NULL,
     isactive boolean,
@@ -311,7 +311,7 @@ CREATE TABLE ms_schema.reservation_hotel_tx (
     rate integer,
     reservationstatus character varying(255),
     startdate date,
-    reservation_id character(36)
+    reservation_id uuid
 );
 
 
@@ -322,7 +322,7 @@ ALTER TABLE ms_schema.reservation_hotel_tx OWNER TO msadm;
 --
 
 CREATE TABLE ms_schema.reservation_payment_tx (
-    uuid character(36) NOT NULL,
+    uuid uuid NOT NULL,
     createdby character varying(255) NOT NULL,
     createdtime timestamp without time zone NOT NULL,
     isactive boolean,
@@ -341,7 +341,7 @@ ALTER TABLE ms_schema.reservation_payment_tx OWNER TO msadm;
 --
 
 CREATE TABLE ms_schema.reservation_rental_tx (
-    uuid character(36) NOT NULL,
+    uuid uuid NOT NULL,
     createdby character varying(255) NOT NULL,
     createdtime timestamp without time zone NOT NULL,
     isactive boolean,
@@ -359,7 +359,7 @@ CREATE TABLE ms_schema.reservation_rental_tx (
     reservationstatus character varying(255),
     startdate date,
     statusreasons character varying(255),
-    reservation_id character(36),
+    reservation_id uuid,
     primarydriver character varying(255)
 );
 
@@ -371,7 +371,7 @@ ALTER TABLE ms_schema.reservation_rental_tx OWNER TO msadm;
 --
 
 CREATE TABLE ms_schema.reservation_state_history_tx (
-    uuid character(36) NOT NULL,
+    uuid uuid NOT NULL,
     createdby character varying(255) NOT NULL,
     createdtime timestamp without time zone NOT NULL,
     isactive boolean,
@@ -383,7 +383,7 @@ CREATE TABLE ms_schema.reservation_state_history_tx (
     sourcestate character varying(255),
     targetstate character varying(255),
     transitionevent character varying(255),
-    reservation_id character(36)
+    reservation_id uuid
 );
 
 
@@ -394,7 +394,7 @@ ALTER TABLE ms_schema.reservation_state_history_tx OWNER TO msadm;
 --
 
 CREATE TABLE ms_schema.reservation_tx (
-    uuid character(36) NOT NULL,
+    uuid uuid NOT NULL,
     createdby character varying(255) NOT NULL,
     createdtime timestamp without time zone NOT NULL,
     isactive boolean,
@@ -413,7 +413,7 @@ CREATE TABLE ms_schema.reservation_tx (
     reservationstatus character varying(255),
     result character varying(255),
     totalvalue integer,
-    payment_id character(36),
+    payment_id uuid,
     rollbackonfailure boolean
 );
 
@@ -1075,43 +1075,11 @@ ALTER TABLE ONLY ms_schema.order_tx
 
 
 --
--- Name: reservation_state_history_tx fk32qdu50sncuwuvrbg2xpayrl6; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
---
-
-ALTER TABLE ONLY ms_schema.reservation_state_history_tx
-    ADD CONSTRAINT fk32qdu50sncuwuvrbg2xpayrl6 FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
-
-
---
--- Name: reservation_flight_tx fk3lysfi8sy0jvn3o6oc2ofxp7b; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
---
-
-ALTER TABLE ONLY ms_schema.reservation_flight_tx
-    ADD CONSTRAINT fk3lysfi8sy0jvn3o6oc2ofxp7b FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
-
-
---
 -- Name: order_item_tx fkb3heb7c2x68gtl42n66w217vl; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
 --
 
 ALTER TABLE ONLY ms_schema.order_item_tx
     ADD CONSTRAINT fkb3heb7c2x68gtl42n66w217vl FOREIGN KEY (order_id) REFERENCES ms_schema.order_tx(uuid);
-
-
---
--- Name: reservation_tx fkmoijwjheogwtpgsb3fvdafeae; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
---
-
-ALTER TABLE ONLY ms_schema.reservation_tx
-    ADD CONSTRAINT fkmoijwjheogwtpgsb3fvdafeae FOREIGN KEY (payment_id) REFERENCES ms_schema.reservation_payment_tx(uuid);
-
-
---
--- Name: reservation_hotel_tx fkp04i0v93k4bf80mqgqg4nd7kg; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
---
-
-ALTER TABLE ONLY ms_schema.reservation_hotel_tx
-    ADD CONSTRAINT fkp04i0v93k4bf80mqgqg4nd7kg FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
 
 
 --
@@ -1123,11 +1091,43 @@ ALTER TABLE ONLY ms_schema.order_state_history_tx
 
 
 --
--- Name: reservation_rental_tx fkto3ubx8pguu6nbig3d50lsb83; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
+-- Name: reservation_flight_tx reservation_flight_tx_fk; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
+--
+
+ALTER TABLE ONLY ms_schema.reservation_flight_tx
+    ADD CONSTRAINT reservation_flight_tx_fk FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
+
+
+--
+-- Name: reservation_hotel_tx reservation_hotel_tx_fk; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
+--
+
+ALTER TABLE ONLY ms_schema.reservation_hotel_tx
+    ADD CONSTRAINT reservation_hotel_tx_fk FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
+
+
+--
+-- Name: reservation_rental_tx reservation_rental_tx_fk; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
 --
 
 ALTER TABLE ONLY ms_schema.reservation_rental_tx
-    ADD CONSTRAINT fkto3ubx8pguu6nbig3d50lsb83 FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
+    ADD CONSTRAINT reservation_rental_tx_fk FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
+
+
+--
+-- Name: reservation_state_history_tx reservation_state_history_tx_fk; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
+--
+
+ALTER TABLE ONLY ms_schema.reservation_state_history_tx
+    ADD CONSTRAINT reservation_state_history_tx_fk FOREIGN KEY (reservation_id) REFERENCES ms_schema.reservation_tx(uuid);
+
+
+--
+-- Name: reservation_tx reservation_tx_fk; Type: FK CONSTRAINT; Schema: ms_schema; Owner: msadm
+--
+
+ALTER TABLE ONLY ms_schema.reservation_tx
+    ADD CONSTRAINT reservation_tx_fk FOREIGN KEY (payment_id) REFERENCES ms_schema.reservation_payment_tx(uuid);
 
 
 --

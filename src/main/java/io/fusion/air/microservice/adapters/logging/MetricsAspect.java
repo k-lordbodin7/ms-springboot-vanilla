@@ -47,48 +47,33 @@ import org.aspectj.lang.reflect.MethodSignature;
 public class MetricsAspect {
 
     private final MeterRegistry meterRegistry;
+    private final MetricsCounterHandler counterHandler;
 
-    public MetricsAspect(MeterRegistry meterRegistry) {
+    /**
+     * Metrics Aspect Constructor
+     * @param meterRegistry
+     * @param counterHandler
+     */
+    public MetricsAspect(MeterRegistry meterRegistry, MetricsCounterHandler counterHandler) {
         this.meterRegistry = meterRegistry;
+        this.counterHandler = counterHandler;
     }
 
     // @Around("execution(* *(..)) && @within(io.fusion.air.microservice.adapters.logging.MetricsCounter) || @annotation(io.fusion.air.microservice.adapters.logging.MetricsCounter)")
     @Around("@annotation(io.fusion.air.microservice.adapters.logging.MetricsCounter)")
     public Object trackCounter(ProceedingJoinPoint joinPoint) throws Throwable {
-        /**
-        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-        // Check for class-level annotation first
-        Class<?> targetClass = signature.getDeclaringType();
-        MetricsPath counterClass = targetClass.getAnnotation(MetricsPath.class);
-        // Check for method-level annotation
-        MetricsCounter counterMethod = signature.getMethod().getAnnotation(MetricsCounter.class);
+        System.out.println("Pass 0");
+        MetricModel metricModel = counterHandler.getMetricModel(joinPoint);
+        // MetricModel metricModel = getMetricModel(joinPoint);
 
-        String metricName = "METRIC-NAME-NOT-DEFINED";
-        String name = "CLASS.NAME.NOT.DEFINED";
-        String endPoint = "ENDPOINT.NOT.DEFINED";
-        String[] tags = null;
-        // Extract Class Name and Method Name
-        if (counterClass != null && counterClass.name() != null) {
-            name = counterClass.name();
-        }
-        if (counterMethod != null) {
-            if(counterMethod.endpoint() != null) {
-                endPoint = counterMethod.endpoint();  // Use method endpoint
-            }
-            endPoint = endPoint.replaceAll("/", ".");
-            metricName = name + endPoint;
-            tags = counterMethod.tags();
-        } else {
-            // No annotation, proceed without tracking
-            return joinPoint.proceed();
-        }
-         */
-        MetricModel metricModel = getMetricModel(joinPoint);
         if(metricModel == null) {
+            System.out.println("Pass 4... Counter Skipped");
             return joinPoint.proceed();
         }
         // Get Counter and Increment the Counter
-        getCounter(metricModel.getMetricName(), metricModel.getMetricTags()).increment();
+        counterHandler.getCounter(metricModel.getMetricName(), metricModel.getMetricTags(), meterRegistry).increment();
+        // getCounter(metricModel.getMetricName(), metricModel.getMetricTags(), meterRegistry).increment();
+        System.out.println("Pass 4... Counter Incremented");
         return joinPoint.proceed(); // Proceed with the method execution
     }
 
@@ -98,6 +83,7 @@ public class MetricsAspect {
      * @return
      */
     private MetricModel getMetricModel(ProceedingJoinPoint joinPoint) {
+        System.out.println("< Pass 1");
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         // Check for class-level annotation first
         Class<?> targetClass = signature.getDeclaringType();
@@ -110,27 +96,35 @@ public class MetricsAspect {
         String endPoint = "METRICS.FUNCTION.NOT.DEFINED";
         String[] tags = null;
         // Extract Class Name and Method Name
-        if (metricClass != null && metricClass.name() != null) {
+        if (metricClass != null) {
             name = metricClass.name();
+            System.out.println("< Pass 2.1 - MetricsPath: "+name);
         }
         if (metricFunction != null) {
+            if(metricFunction.name() != null && !metricFunction.name().trim().isEmpty()) {
+                name = metricFunction.name();
+                System.out.println("< Pass 2.2 - Name: "+name);
+            }
             endPoint = metricFunction.endpoint().replaceAll("/", ".");  // Use method endpoint
             metricName = name + endPoint;
             tags = metricFunction.tags();
+            System.out.println("< Pass 2.3 - Register / Increment");
         } else {
+            System.out.println("< Pass 3.1 - Skip");
             // No annotation, proceed without tracking
             return null;
         }
+        System.out.println("< Pass 3.1 - Return Model");
         return new MetricModel(name, endPoint, "", tags, metricName);
     }
 
-    private Counter getCounter(String name, String[] tags) {
+    private Counter getCounter(String name, String[] tags, MeterRegistry meterRegistry) {
         // Retrieve or create the counter
         Counter counter = null;
         if(tags != null) {
             counter = meterRegistry.find(name).tags(tags).counter();
             if (counter == null) {
-                // System.out.println("<><> >> Adding Metrics: "+fullCounterName+" <> Tags # = "+tags.length);
+                System.out.println("< Pass 3.2 - Adding Metrics: "+name+" <> Tags # = "+tags.length);
                 counter = Counter.builder(name)
                         .tags(tags)
                         .register(meterRegistry);
@@ -138,7 +132,7 @@ public class MetricsAspect {
         } else {
             counter = meterRegistry.find(name).counter();
             if (counter == null) {
-                // System.out.println("<><> >> Adding Metrics: "+fullCounterName+" <> Tags # = "+tags.length);
+                System.out.println("< Pass 3.2 - Adding Metrics: "+name+" <> Tags # = []");
                 counter = Counter.builder(name)
                         .register(meterRegistry);
             }

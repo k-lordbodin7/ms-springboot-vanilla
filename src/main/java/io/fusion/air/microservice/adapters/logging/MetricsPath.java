@@ -42,5 +42,5 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.METHOD, ElementType.TYPE}) // Apply to both methods and classes
 public @interface MetricsPath {
-    String name();       // Metric Path Name
+    String name();       // Name is Mandatory
 }

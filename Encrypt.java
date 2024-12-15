@@ -26,12 +26,14 @@
  * as published by the Apache Software Foundation.
  */
 import org.jasypt.encryption.pbe.StandardPBEStringEncryptor;
+import org.jasypt.iv.RandomIvGenerator;
+import org.jasypt.salt.RandomSaltGenerator;
 import org.jasypt.salt.ZeroSaltGenerator;
 /**
  * Text Encryptor for Encrypting Sensitive Data
  * This code requires Java 23+
  * It's a preview feature in Java 23
- * Usage: java --enable-preview Encrypt.java <password_to_encrypt> <encryption_key>
+ * Usage: java --enable-preview -cp libs/jasypt-1.9.3.jar Encrypt.java <text_to_encrypt> <encryption_key>
  *
  * @author arafkarsh
  * @version 1.0
@@ -42,21 +44,23 @@ void main(String... args) {
     println("-------------------------------------------------------");
     var argsLength = args.length;
     if (argsLength != 2) {
-        // println("Usage: java --enable-preview Encrypt.java <password_to_encrypt> <encryption_key>");
-        println("Usage: source encrypt password_to_encrypt encryption_key");
+        // "Usage: java --enable-preview -cp libs/jasypt-1.9.3.jar Encrypt.java <text_to_encrypt> <encryption_key>";
+        println("Usage: source encrypt text_to_encrypt encryption_key");
         System.exit(1);
     }
-
     var textToEncrypt = args[0];    // Input text to encrypt
     var masterPassword = args[1];  // Master password for encryption
 
     // Create and configure the encryptor
     var encryptor = new StandardPBEStringEncryptor();
     encryptor.setPassword(masterPassword);
-    encryptor.setAlgorithm("PBEWithMD5AndDES");
-    encryptor.setSaltGenerator(new ZeroSaltGenerator()); // Fixed salt for consistent output
-
-    println("Algorithm Used : PBEWithMD5AndDES");
+    // Use an AES-based PBE algorithm - PBEWithHmacSHA512AndAES_256
+    String algo = "PBEWithHmacSHA512AndAES_256";
+    encryptor.setAlgorithm(algo);
+    // Add Random IV and Salt
+    encryptor.setIvGenerator(new RandomIvGenerator());
+    encryptor.setSaltGenerator(new RandomSaltGenerator());
+    println("Algorithm Used : "+algo);
     // Encrypt the text
     var encryptedText = encryptor.encrypt(textToEncrypt);
     println("Text to Encrypt: "+ textToEncrypt);

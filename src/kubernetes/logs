@@ -8,5 +8,7 @@
 
 source utils/colimaStatus
 
-echo "Check the Logs of the Pod..."
-kubectl logs -f $1
+podName=`kubectl get pods | awk 'NR>1 {print $1}'`
+
+echo "Check the Logs of the Pod=$podName"
+kubectl logs -f $podName

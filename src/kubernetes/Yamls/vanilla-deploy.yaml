@@ -18,30 +18,43 @@ spec:
       containers:
         - name: vanilla-container
           image: arafkarsh/ms-vanilla-service:0.3.4-alpaquita-21
-          # Only for testing purpose - use Always
+          # Only for testing purpose -  use IfNotPresent
           imagePullPolicy: Always
           args:
-            - "-APP_PROFILE=$(SPRING_PROFILES_ACTIVE)""
             - "-SPRING_DATASOURCE_URL=jdbc:postgresql://database-service:5433/ms_vanilla_334"
           ports:
             - containerPort: 9334
               hostPort: 9334
           volumeMounts:
-            - name: config-volume
+            - name: config-volume-default
               mountPath: /config
               readOnly: true
+            - name: config-volume-dev
+              mountPath: /config/d
+              readOnly: true
+            - name: config-volume-staging
+              mountPath: /config/s
+              readOnly: true
+            - name: config-volume-prod
+              mountPath: /config/p
+              readOnly: true
           env:
+            - name: APP_PROFILE
+              valueFrom:
+                configMapKeyRef:
+                  name: vanilla-configmap-active
+                  key: spring.profiles.active
             - name: JASYPT_ENCRYPTOR_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: vanilla-secret
                   key: JASYPT_ENCRYPTOR
-            - name: SPRING_CONFIG_LOCATION
-              value: "file:/config/application.properties"
+            #- name: SPRING_CONFIG_LOCATION
+             # value: "file:/config/application.properties"
             - name: SPRING_PROFILES_ACTIVE
               valueFrom:
                 configMapKeyRef:
-                  name: vanilla-configmap-active # Shared ConfigMap for all environments
+                  name: vanilla-configmap-active
                   key: spring.profiles.active
           livenessProbe:
             httpGet:
@@ -59,6 +72,15 @@ spec:
               cpu: 1000m
               memory: 1536Mi
       volumes:
-        - name: config-volume
+        - name: config-volume-default
           configMap:
             name: vanilla-configmap-default
+        - name: config-volume-dev
+          configMap:
+            name: vanilla-configmap-dev
+        - name: config-volume-staging
+          configMap:
+            name: vanilla-configmap-staging
+        - name: config-volume-prod
+          configMap:
+            name: vanilla-configmap-prod

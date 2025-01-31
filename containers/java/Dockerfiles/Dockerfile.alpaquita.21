@@ -7,7 +7,8 @@
 # Java 21 Container
 #---------------------------------------------------------------
 
-FROM bellsoft/liberica-runtime-container:jre-21-musl
+#FROM bellsoft/liberica-runtime-container:jre-21-musl
+FROM bellsoft/liberica-openjdk-alpine:21-cds
 
 # Metadata
 LABEL maintainer="Araf Karsh Hamid <araf.karsh@gmail.com>" \
@@ -32,13 +33,15 @@ COPY --chown=ozazo:dev bash_rc /home/ozazo/.bashrc
 # Set permissions for directories
 RUN chown -R ozazo:dev /Softwares && \
     chown -R ozazo:dev /home/ozazo
-
+    
 # Add profile information to .bash_profile
 RUN { \
+    echo "export JAVA_HOME=/usr/lib/jvm/jdk"; \
+    echo "export PATH=$JAVA_HOME/bin:$PATH"; \
     echo "echo \"----------------------------------------------------------------\""; \
     echo "java -version"; \
     echo "echo \"----------------------------------------------------------------\""; \
-    echo "echo \"Alpaquita arm64/amd64 Java 21 Container\""; \
+    echo "echo \"Alpaquita arm64/amd64 Java 21 (cds) Container\""; \
     echo "echo \"----------------------------------------------------------------\""; \
   } >> /home/ozazo/.profile
 

@@ -11,4 +11,4 @@ source utils/colimaStatus
 echo "Deploy the Vanilla Service in Kubernetes cluster"
 echo "kubectl create -f Yamls/vanilla-deploy.yaml"
 kubectl create -f Yamls/vanilla-deploy.yaml
-kubectl get deploy -o wide
+kubectl get deploy -o wide 
